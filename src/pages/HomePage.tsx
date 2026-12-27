@@ -4,6 +4,7 @@ import { useBrand } from '../context/BrandContext';
 import { ProductCard } from '../components/common/ProductCard';
 import { Product, ProductCategory, ViewRoute } from '../types';
 import { TMLogo } from '../components/common/TMLogo';
+import { brandImages } from '../assets/images';
 
 interface HomePageProps {
   onNavigate: (route: ViewRoute) => void;
@@ -54,7 +55,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         {/* Background Editorial Image with Luxury Scrim */}
         <div className="absolute inset-0 z-0">
           <img
-            src="/src/assets/images/hero_tm_editorial_model_1791914907424.jpg"
+            src={brandImages.heroEditorialModel}
             alt="TM Brand Luxury Fashion Editorial Model"
             className="w-full h-full object-cover object-top opacity-65 scale-100 transition-transform duration-1000 ease-out"
             referrerPolicy="no-referrer"
@@ -268,7 +269,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div className="lg:col-span-6">
             <div className="relative rounded-lg overflow-hidden border border-black/10 shadow-lg aspect-[16/10]">
               <img
-                src="/src/assets/images/story_tm_craftsmanship_1791914910481.jpg"
+                src={brandImages.storyCraftsmanship}
                 alt="TM Brand Craftsmanship Atelier"
                 className="w-full h-full object-cover"
                 referrerPolicy="no-referrer"
@@ -386,7 +387,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="aspect-square rounded overflow-hidden bg-black/10 border border-black/10">
             <img
-              src="/src/assets/images/hero_tm_editorial_model_1791914907424.jpg"
+              src={brandImages.heroEditorialModel}
               alt="TM Brand Campaign Shot 1"
               className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
               referrerPolicy="no-referrer"
@@ -394,7 +395,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
           <div className="aspect-square rounded overflow-hidden bg-black/10 border border-black/10">
             <img
-              src="/src/assets/images/product_tm_signature_polo_1791914907786.jpg"
+              src={brandImages.productSignaturePolo}
               alt="TM Brand Campaign Shot 2"
               className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
               referrerPolicy="no-referrer"
@@ -402,7 +403,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
           <div className="aspect-square rounded overflow-hidden bg-black/10 border border-black/10">
             <img
-              src="/src/assets/images/product_tm_tailored_jacket_1791914909508.jpg"
+              src={brandImages.productTailoredJacket}
               alt="TM Brand Campaign Shot 3"
               className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
               referrerPolicy="no-referrer"
@@ -410,7 +411,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
           <div className="aspect-square rounded overflow-hidden bg-black/10 border border-black/10">
             <img
-              src="/src/assets/images/product_tm_essential_hoodie_1791914909668.jpg"
+              src={brandImages.productEssentialHoodie}
               alt="TM Brand Campaign Shot 4"
               className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
               referrerPolicy="no-referrer"

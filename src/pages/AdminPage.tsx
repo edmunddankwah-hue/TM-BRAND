@@ -20,6 +20,7 @@ import {
 import { useBrand } from '../context/BrandContext';
 import { Product, ProductCategory, CollectionSlug, ProductVariant } from '../types';
 import { formatGHS } from '../utils/currency';
+import { brandImages } from '../assets/images';
 
 export const AdminPage: React.FC = () => {
   const { 
@@ -78,7 +79,7 @@ export const AdminPage: React.FC = () => {
       shortDescription: '',
       fullDescription: '',
       priceGHS: 650,
-      images: ['/src/assets/images/product_tm_signature_polo_1791914907786.jpg'],
+      images: [brandImages.productSignaturePolo],
       altText: '',
       availableSizes: ['S', 'M', 'L', 'XL'],
       availableColors: [{ name: 'Emerald Green', hex: '#004D3A' }],

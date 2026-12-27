@@ -1,4 +1,5 @@
 import { BrandSettings, CollectionInfo } from '../types';
+import { brandImages } from '../assets/images';
 
 export const initialBrandConfig: BrandSettings = {
   brandName: "TM Brand",
@@ -26,7 +27,7 @@ export const initialCollections: CollectionInfo[] = [
     title: "TM Signature",
     tagline: "The Pinnacle of Craftsmanship",
     description: "Our signature pieces engineered with bespoke cresting, Italian mercerized cotton, and heirloom tailoring.",
-    coverImage: "/src/assets/images/hero_tm_editorial_model_1791914907424.jpg",
+    coverImage: brandImages.heroEditorialModel,
     isPublished: true,
     featured: true,
     order: 1
@@ -37,7 +38,7 @@ export const initialCollections: CollectionInfo[] = [
     title: "TM Essential",
     tagline: "Refined Daily Elegance",
     description: "High-density 280gsm cotton basics and sculpted daily wear designed for longevity and effortless poise.",
-    coverImage: "/src/assets/images/product_tm_essential_hoodie_1791914909668.jpg",
+    coverImage: brandImages.productEssentialHoodie,
     isPublished: true,
     featured: true,
     order: 2
@@ -48,7 +49,7 @@ export const initialCollections: CollectionInfo[] = [
     title: "TM Premium",
     tagline: "Architectural Outerwear & Tailoring",
     description: "Structured utility jackets, pleated trousers, and outerwear crafted for discerning individuals.",
-    coverImage: "/src/assets/images/product_tm_tailored_jacket_1791914909508.jpg",
+    coverImage: brandImages.productTailoredJacket,
     isPublished: true,
     featured: true,
     order: 3
@@ -59,7 +60,7 @@ export const initialCollections: CollectionInfo[] = [
     title: "New Arrivals",
     tagline: "Curated Releases for the Season",
     description: "The latest editions from our design room, fresh off the bespoke finishing line.",
-    coverImage: "/src/assets/images/product_tm_signature_polo_1791914907786.jpg",
+    coverImage: brandImages.productSignaturePolo,
     isPublished: true,
     featured: true,
     order: 4
@@ -70,7 +71,7 @@ export const initialCollections: CollectionInfo[] = [
     title: "Limited Editions",
     tagline: "Numbered Atelier Runs",
     description: "Strictly limited production runs featuring special edition embroideries and numbered tags.",
-    coverImage: "/src/assets/images/story_tm_craftsmanship_1791914910481.jpg",
+    coverImage: brandImages.storyCraftsmanship,
     isPublished: true,
     featured: false,
     order: 5
@@ -81,7 +82,7 @@ export const initialCollections: CollectionInfo[] = [
     title: "Seasonal Collections",
     tagline: "Harmonized Tones & Textures",
     description: "Earth tones and refined silhouettes created for transitioning through the West African and international calendar.",
-    coverImage: "/src/assets/images/product_tm_tailored_trousers_1791914939448.jpg",
+    coverImage: brandImages.productTailoredTrousers,
     isPublished: true,
     featured: false,
     order: 6

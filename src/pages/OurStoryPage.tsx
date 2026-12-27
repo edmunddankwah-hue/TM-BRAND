@@ -3,6 +3,7 @@ import { ArrowRight, Award, Compass, Sparkles, ShieldCheck } from 'lucide-react'
 import { useBrand } from '../context/BrandContext';
 import { TMLogo } from '../components/common/TMLogo';
 import { ViewRoute } from '../types';
+import { brandImages } from '../assets/images';
 
 interface OurStoryPageProps {
   onNavigate: (route: ViewRoute) => void;
@@ -62,7 +63,7 @@ export const OurStoryPage: React.FC<OurStoryPageProps> = ({ onNavigate }) => {
           <div className="lg:col-span-6">
             <div className="rounded-lg overflow-hidden border border-black/10 shadow-xl aspect-[16/11]">
               <img
-                src="/src/assets/images/story_tm_craftsmanship_1791914910481.jpg"
+                src={brandImages.storyCraftsmanship}
                 alt="TM Brand Master Atelier in Accra"
                 className="w-full h-full object-cover"
                 referrerPolicy="no-referrer"

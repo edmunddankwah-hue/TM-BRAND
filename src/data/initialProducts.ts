@@ -1,4 +1,5 @@
 import { Product } from '../types';
+import { brandImages } from '../assets/images';
 
 export const initialSampleProducts: Product[] = [
   {
@@ -14,8 +15,8 @@ export const initialSampleProducts: Product[] = [
     priceGHS: 650,
     originalPriceGHS: undefined,
     images: [
-      "/src/assets/images/product_tm_signature_polo_1791914907786.jpg",
-      "/src/assets/images/hero_tm_editorial_model_1791914907424.jpg"
+      brandImages.productSignaturePolo,
+      brandImages.heroEditorialModel
     ],
     altText: "TM Signature emerald green pique polo shirt with gold buttons",
     availableSizes: ["S", "M", "L", "XL", "XXL"],
@@ -57,8 +58,8 @@ export const initialSampleProducts: Product[] = [
     priceGHS: 950,
     originalPriceGHS: undefined,
     images: [
-      "/src/assets/images/product_tm_essential_hoodie_1791914909668.jpg",
-      "/src/assets/images/story_tm_craftsmanship_1791914910481.jpg"
+      brandImages.productEssentialHoodie,
+      brandImages.storyCraftsmanship
     ],
     altText: "TM Essential ivory heavyweight French Terry hoodie",
     availableSizes: ["S", "M", "L", "XL"],
@@ -98,8 +99,8 @@ export const initialSampleProducts: Product[] = [
     priceGHS: 1450,
     originalPriceGHS: undefined,
     images: [
-      "/src/assets/images/product_tm_tailored_jacket_1791914909508.jpg",
-      "/src/assets/images/hero_tm_editorial_model_1791914907424.jpg"
+      brandImages.productTailoredJacket,
+      brandImages.heroEditorialModel
     ],
     altText: "TM Tailored forest green zip jacket with champagne gold zipper",
     availableSizes: ["M", "L", "XL"],
@@ -136,7 +137,7 @@ export const initialSampleProducts: Product[] = [
     priceGHS: 480,
     originalPriceGHS: undefined,
     images: [
-      "/src/assets/images/product_tm_crested_tee_1791914939499.jpg"
+      brandImages.productCrestedTee
     ],
     altText: "TM Crested heavyweight black crewneck t-shirt with gold monogram",
     availableSizes: ["S", "M", "L", "XL", "XXL"],
@@ -176,7 +177,7 @@ export const initialSampleProducts: Product[] = [
     priceGHS: 850,
     originalPriceGHS: undefined,
     images: [
-      "/src/assets/images/product_tm_tailored_trousers_1791914939448.jpg"
+      brandImages.productTailoredTrousers
     ],
     altText: "TM Pleated tailored trousers in charcoal with cuffs",
     availableSizes: ["30", "32", "34", "36", "38"],
@@ -215,7 +216,7 @@ export const initialSampleProducts: Product[] = [
     priceGHS: 420,
     originalPriceGHS: undefined,
     images: [
-      "/src/assets/images/product_tm_leather_accessory_1791914939487.jpg"
+      brandImages.productLeatherAccessory
     ],
     altText: "TM Sovereign emerald leather cardholder with gold monogram",
     availableSizes: ["One Size"],

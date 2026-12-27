@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { initialBrandConfig, initialCollections } from '../config/brandConfig';
 import { initialSampleProducts } from '../data/initialProducts';
 import { BrandSettings, CollectionInfo, Product } from '../types';
+import { resolveBundledAssetPath } from '../assets/images';
 
 interface BrandContextType {
   settings: BrandSettings;
@@ -37,7 +38,12 @@ export const BrandProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [products, setProducts] = useState<Product[]>(() => {
     try {
       const saved = localStorage.getItem(PRODUCTS_STORAGE_KEY);
-      return saved ? JSON.parse(saved) : initialSampleProducts;
+      if (!saved) return initialSampleProducts;
+      const parsed: Product[] = JSON.parse(saved);
+      return parsed.map((p) => ({
+        ...p,
+        images: p.images.map(resolveBundledAssetPath),
+      }));
     } catch {
       return initialSampleProducts;
     }
@@ -46,7 +52,12 @@ export const BrandProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [collections, setCollections] = useState<CollectionInfo[]>(() => {
     try {
       const saved = localStorage.getItem(COLLECTIONS_STORAGE_KEY);
-      return saved ? JSON.parse(saved) : initialCollections;
+      if (!saved) return initialCollections;
+      const parsed: CollectionInfo[] = JSON.parse(saved);
+      return parsed.map((c) => ({
+        ...c,
+        coverImage: resolveBundledAssetPath(c.coverImage),
+      }));
     } catch {
       return initialCollections;
     }
