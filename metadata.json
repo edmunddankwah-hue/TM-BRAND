@@ -1,0 +1,6 @@
+{
+  "name": "TM Brand — Luxury Fashion Storefront",
+  "description": "Defined by Quality. Made to Inspire. Discover curated luxury streetwear, bespoke tailoring, and timeless apparel with direct WhatsApp Business purchasing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
