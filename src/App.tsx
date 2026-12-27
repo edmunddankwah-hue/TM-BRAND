@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { MessageSquare } from 'lucide-react';
+import { AuthProvider } from './context/AuthContext';
 import { BrandProvider, useBrand } from './context/BrandContext';
 import { CartProvider } from './context/CartContext';
 import { WishlistProvider } from './context/WishlistContext';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 
 import { AnnouncementBar } from './components/common/AnnouncementBar';
 import { Header } from './components/common/Header';
@@ -215,7 +217,7 @@ function MainStorefront() {
         )}
 
         {currentRoute.name === 'admin' && (
-          <AdminPage />
+          <AdminPage onReturnHome={() => navigateTo({ name: 'home' })} />
         )}
       </main>
 
@@ -271,12 +273,16 @@ function MainStorefront() {
 
 export default function App() {
   return (
-    <BrandProvider>
-      <CartProvider>
-        <WishlistProvider>
-          <MainStorefront />
-        </WishlistProvider>
-      </CartProvider>
-    </BrandProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <BrandProvider>
+          <CartProvider>
+            <WishlistProvider>
+              <MainStorefront />
+            </WishlistProvider>
+          </CartProvider>
+        </BrandProvider>
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }

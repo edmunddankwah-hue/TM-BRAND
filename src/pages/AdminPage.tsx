@@ -10,19 +10,31 @@ import {
   Download, 
   RefreshCw, 
   Check, 
-  ExternalLink,
   Sliders,
   Package,
-  Layers,
   Settings as SettingsIcon,
-  BarChart2
+  BarChart2,
+  LogOut,
+  Users,
+  CloudUpload,
+  Crown,
+  ShieldCheck,
+  AlertCircle
 } from 'lucide-react';
 import { useBrand } from '../context/BrandContext';
-import { Product, ProductCategory, CollectionSlug, ProductVariant } from '../types';
+import { useAuth } from '../context/AuthContext';
+import { AdminAuthGate } from '../components/admin/AdminAuthGate';
+import { AccessRolesTab } from '../components/admin/AccessRolesTab';
+import { Product, ProductCategory, CollectionSlug } from '../types';
 import { formatGHS } from '../utils/currency';
 import { brandImages } from '../assets/images';
 
-export const AdminPage: React.FC = () => {
+interface AdminPageProps {
+  onReturnHome: () => void;
+}
+
+const AdminConsole: React.FC = () => {
+  const { user, isCreator, signOutUser } = useAuth();
   const { 
     settings, 
     updateSettings, 
@@ -32,11 +44,17 @@ export const AdminPage: React.FC = () => {
     deleteProduct, 
     togglePublishProduct,
     collections,
+    cloudHasData,
+    syncSampleCatalogToCloud,
     resetToDefaults
   } = useBrand();
 
-  const [activeTab, setActiveTab] = useState<'products' | 'brand' | 'announcement' | 'analytics'>('products');
+  const [activeTab, setActiveTab] = useState<'products' | 'brand' | 'announcement' | 'analytics' | 'access'>('products');
   const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [confirmReset, setConfirmReset] = useState(false);
 
   // New/Edit Product Form Modal State
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
@@ -45,15 +63,53 @@ export const AdminPage: React.FC = () => {
   // Settings form state
   const [brandForm, setBrandForm] = useState({ ...settings });
 
+  React.useEffect(() => {
+    setBrandForm({ ...settings });
+  }, [settings]);
+
   const notifySuccess = (msg: string) => {
+    setSaveError(null);
     setSaveSuccess(msg);
-    setTimeout(() => setSaveSuccess(null), 3000);
+    setTimeout(() => setSaveSuccess(null), 3500);
   };
 
-  const handleSaveBrandSettings = (e: React.FormEvent) => {
+  const notifyError = (err: unknown, fallback: string) => {
+    setSaveSuccess(null);
+    let msg = fallback;
+    if (err instanceof Error) {
+      try {
+        const parsed = JSON.parse(err.message) as { error?: string };
+        msg = parsed.error || fallback;
+      } catch {
+        msg = err.message || fallback;
+      }
+    }
+    setSaveError(msg);
+  };
+
+  const handleSaveBrandSettings = async (e: React.FormEvent) => {
     e.preventDefault();
-    updateSettings(brandForm);
-    notifySuccess('Brand settings & communication channels updated successfully!');
+    setBusy(true);
+    try {
+      await updateSettings(brandForm);
+      notifySuccess('Brand settings & communication channels saved to cloud!');
+    } catch (err) {
+      notifyError(err, 'Failed to save brand settings.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSyncSampleCatalog = async () => {
+    setBusy(true);
+    try {
+      await syncSampleCatalogToCloud();
+      notifySuccess('Sample catalog synced to Firestore.');
+    } catch (err) {
+      notifyError(err, 'Failed to sync sample catalog.');
+    } finally {
+      setBusy(false);
+    }
   };
 
   const handleExportData = () => {
@@ -98,48 +154,56 @@ export const AdminPage: React.FC = () => {
     setIsModalOpen(true);
   };
 
-  const handleSaveProductModal = (e: React.FormEvent) => {
+  const handleSaveProductModal = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingProduct) return;
-
     if (!editingProduct.name.trim()) return;
 
-    // Auto-generate slug if blank
     const slug = editingProduct.slug || editingProduct.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
     const productToSave = { ...editingProduct, slug };
 
-    const exists = products.some((p) => p.id === productToSave.id);
-    if (exists) {
-      updateProduct(productToSave.id, productToSave);
-      notifySuccess(`Updated "${productToSave.name}"`);
-    } else {
-      addProduct(productToSave);
-      notifySuccess(`Created product "${productToSave.name}"`);
+    setBusy(true);
+    try {
+      const exists = products.some((p) => p.id === productToSave.id);
+      if (exists) {
+        await updateProduct(productToSave.id, productToSave);
+        notifySuccess(`Updated "${productToSave.name}"`);
+      } else {
+        await addProduct(productToSave);
+        notifySuccess(`Created product "${productToSave.name}"`);
+      }
+      setIsModalOpen(false);
+      setEditingProduct(null);
+    } catch (err) {
+      notifyError(err, 'Failed to save garment.');
+    } finally {
+      setBusy(false);
     }
-
-    setIsModalOpen(false);
-    setEditingProduct(null);
   };
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 font-sans space-y-8">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-black/10 gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between pb-6 border-b border-black/10 gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#004D3A] mb-1">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#004D3A] mb-1">
             <ShieldAlert className="w-4 h-4 text-[#C8A35B]" />
             <span>Storefront Administration</span>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#F7F0DC] text-[#8C6D2E] text-[10px]">
+              {isCreator ? <Crown className="w-3 h-3" /> : <ShieldCheck className="w-3 h-3" />}
+              <span>{isCreator ? 'Creator' : 'Admin'}</span>
+            </span>
           </div>
           <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-[#0D0D0D]">
             TM Brand Management Console
           </h1>
           <p className="text-xs text-[#0D0D0D]/70 mt-1">
-            Configure catalog mode, inventory, pricing in GHS, WhatsApp destination, and communication channels.
+            Signed in as <span className="font-mono text-[#004D3A]">{user?.email}</span>. Changes persist securely to Firestore.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             onClick={handleExportData}
             className="px-3.5 py-2 bg-white border border-black/15 text-xs font-semibold rounded hover:bg-black/5 flex items-center gap-1.5 transition-colors"
@@ -147,26 +211,86 @@ export const AdminPage: React.FC = () => {
             <Download className="w-3.5 h-3.5" />
             <span>Export Backup</span>
           </button>
+          {confirmReset ? (
+            <div className="inline-flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={async () => {
+                  setBusy(true);
+                  try {
+                    await resetToDefaults();
+                    setConfirmReset(false);
+                    notifySuccess('Cloud catalog restored to default sample data.');
+                  } catch (err) {
+                    notifyError(err, 'Failed to reset catalog.');
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+                className="px-3 py-2 bg-red-700 text-white text-xs font-bold rounded hover:bg-red-800"
+              >
+                Confirm Reset
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmReset(false)}
+                className="px-2.5 py-2 bg-white border border-black/15 text-xs rounded hover:bg-black/5"
+              >
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={() => setConfirmReset(true)}
+              className="px-3.5 py-2 bg-white border border-black/15 text-xs text-red-700 font-semibold rounded hover:bg-red-50 flex items-center gap-1.5 transition-colors"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>Reset Defaults</span>
+            </button>
+          )}
           <button
-            onClick={() => {
-              if (window.confirm('Reset all settings and inventory to clean defaults?')) {
-                resetToDefaults();
-                setBrandForm({ ...settings });
-                notifySuccess('Reset to default configuration.');
-              }
-            }}
-            className="px-3.5 py-2 bg-white border border-black/15 text-xs text-red-700 font-semibold rounded hover:bg-red-50 flex items-center gap-1.5 transition-colors"
+            type="button"
+            onClick={() => void signOutUser()}
+            className="px-3.5 py-2 bg-[#083628] hover:bg-[#004D3A] text-white text-xs font-semibold rounded flex items-center gap-1.5 transition-colors"
           >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>Reset Defaults</span>
+            <LogOut className="w-3.5 h-3.5 text-[#C8A35B]" />
+            <span>Sign Out</span>
           </button>
         </div>
       </div>
+
+      {!cloudHasData && (
+        <div className="p-4 bg-[#F7F0DC] border border-[#C8A35B] rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div>
+            <span className="font-bold text-[#004D3A] block">Cloud database is ready for initial data</span>
+            <span className="text-[#0D0D0D]/70">
+              Sync the initial brand settings, collections, and 6 sample garments to Firestore so edits persist across devices.
+            </span>
+          </div>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => void handleSyncSampleCatalog()}
+            className="px-4 py-2 bg-[#004D3A] hover:bg-[#083628] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-wider rounded inline-flex items-center gap-1.5 shrink-0"
+          >
+            <CloudUpload className="w-4 h-4 text-[#C8A35B]" />
+            <span>Sync Sample Catalog</span>
+          </button>
+        </div>
+      )}
 
       {saveSuccess && (
         <div className="p-3.5 bg-emerald-50 border border-emerald-300 text-emerald-900 rounded-md text-xs font-semibold flex items-center gap-2">
           <Check className="w-4 h-4 text-[#004D3A] shrink-0" />
           <span>{saveSuccess}</span>
+        </div>
+      )}
+
+      {saveError && (
+        <div className="p-3.5 bg-red-50 border border-red-200 text-red-800 rounded-md text-xs font-semibold flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+          <span>{saveError}</span>
         </div>
       )}
 
@@ -190,10 +314,18 @@ export const AdminPage: React.FC = () => {
 
         <div className="flex items-center gap-2 shrink-0">
           <button
-            onClick={() => {
-              updateSettings({ activeCatalogMode: 'demo_sample' });
-              setBrandForm((prev) => ({ ...prev, activeCatalogMode: 'demo_sample' }));
-              notifySuccess('Switched to Demo Sample Mode.');
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              try {
+                await updateSettings({ activeCatalogMode: 'demo_sample' });
+                setBrandForm((prev) => ({ ...prev, activeCatalogMode: 'demo_sample' }));
+                notifySuccess('Switched to Demo Sample Mode.');
+              } catch (err) {
+                notifyError(err, 'Failed to switch catalog mode.');
+              } finally {
+                setBusy(false);
+              }
             }}
             className={`px-4 py-2 text-xs font-bold uppercase tracking-wider rounded transition-colors ${
               settings.activeCatalogMode === 'demo_sample'
@@ -204,10 +336,18 @@ export const AdminPage: React.FC = () => {
             Sample Mode
           </button>
           <button
-            onClick={() => {
-              updateSettings({ activeCatalogMode: 'live_inventory' });
-              setBrandForm((prev) => ({ ...prev, activeCatalogMode: 'live_inventory' }));
-              notifySuccess('Switched to Live Real Inventory Mode.');
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              try {
+                await updateSettings({ activeCatalogMode: 'live_inventory' });
+                setBrandForm((prev) => ({ ...prev, activeCatalogMode: 'live_inventory' }));
+                notifySuccess('Switched to Live Real Inventory Mode.');
+              } catch (err) {
+                notifyError(err, 'Failed to switch catalog mode.');
+              } finally {
+                setBusy(false);
+              }
             }}
             className={`px-4 py-2 text-xs font-bold uppercase tracking-wider rounded transition-colors ${
               settings.activeCatalogMode === 'live_inventory'
@@ -268,6 +408,18 @@ export const AdminPage: React.FC = () => {
         >
           <BarChart2 className="w-4 h-4" />
           <span>Catalogue Overview</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab('access')}
+          className={`py-2 px-4 rounded-t-md transition-colors flex items-center gap-1.5 whitespace-nowrap ${
+            activeTab === 'access'
+              ? 'bg-white border-t-2 border-[#004D3A] text-[#004D3A]'
+              : 'text-[#0D0D0D]/60 hover:text-black'
+          }`}
+        >
+          <Users className="w-4 h-4" />
+          <span>Access &amp; Roles</span>
         </button>
       </div>
 
@@ -352,7 +504,17 @@ export const AdminPage: React.FC = () => {
 
                       <td className="p-3.5">
                         <button
-                          onClick={() => togglePublishProduct(p.id)}
+                          disabled={busy}
+                          onClick={async () => {
+                            setBusy(true);
+                            try {
+                              await togglePublishProduct(p.id);
+                            } catch (err) {
+                              notifyError(err, 'Failed to update publish status.');
+                            } finally {
+                              setBusy(false);
+                            }
+                          }}
                           className={`flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold transition-colors ${
                             p.isPublished
                               ? 'text-emerald-800 bg-emerald-100 hover:bg-emerald-200'
@@ -375,18 +537,44 @@ export const AdminPage: React.FC = () => {
                         >
                           <Edit3 className="w-4 h-4" />
                         </button>
-                        <button
-                          onClick={() => {
-                            if (window.confirm(`Delete "${p.name}"?`)) {
-                              deleteProduct(p.id);
-                              notifySuccess(`Deleted "${p.name}"`);
-                            }
-                          }}
-                          className="p-1.5 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded"
-                          title="Delete product"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        {confirmDeleteId === p.id ? (
+                          <span className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={async () => {
+                                setBusy(true);
+                                try {
+                                  await deleteProduct(p.id);
+                                  setConfirmDeleteId(null);
+                                  notifySuccess(`Deleted "${p.name}"`);
+                                } catch (err) {
+                                  notifyError(err, 'Failed to delete garment.');
+                                } finally {
+                                  setBusy(false);
+                                }
+                              }}
+                              className="px-2 py-1 bg-red-700 text-white text-[10px] font-bold uppercase rounded hover:bg-red-800"
+                            >
+                              Delete
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="px-2 py-1 border border-black/15 text-[10px] rounded hover:bg-black/5"
+                            >
+                              Cancel
+                            </button>
+                          </span>
+                        ) : (
+                          <button
+                            onClick={() => setConfirmDeleteId(p.id)}
+                            className="p-1.5 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded"
+                            title="Delete product"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -683,6 +871,9 @@ export const AdminPage: React.FC = () => {
         </div>
       )}
 
+      {/* Tab 5: Access & Roles (Creator manages admins) */}
+      {activeTab === 'access' && <AccessRolesTab />}
+
       {/* Edit / Add Product Modal */}
       {isModalOpen && editingProduct && (
         <div 
@@ -919,5 +1110,13 @@ export const AdminPage: React.FC = () => {
       )}
 
     </div>
+  );
+};
+
+export const AdminPage: React.FC<AdminPageProps> = ({ onReturnHome }) => {
+  return (
+    <AdminAuthGate onReturnHome={onReturnHome}>
+      <AdminConsole />
+    </AdminAuthGate>
   );
 };

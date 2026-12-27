@@ -321,10 +321,18 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-[11px] text-white/50 gap-4">
           <p>© {new Date().getFullYear()} {settings.brandName}. All rights reserved. Accra, Ghana.</p>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-4">
             <span>Primary Checkout: WhatsApp Business ({settings.whatsappDisplayNumber})</span>
             <span>·</span>
             <span>Currency: GHS (Ghana Cedis)</span>
+            <span>·</span>
+            <button
+              type="button"
+              onClick={() => onNavigate({ name: 'admin' })}
+              className="text-white/50 hover:text-[#C8A35B] transition-colors"
+            >
+              Staff Portal
+            </button>
           </div>
         </div>
       </div>

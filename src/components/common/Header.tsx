@@ -3,6 +3,7 @@ import { ShoppingBag, Heart, Search, Menu, X, ShieldAlert } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { useBrand } from '../../context/BrandContext';
+import { useAuth } from '../../context/AuthContext';
 import { TMLogo } from './TMLogo';
 import { ViewRoute } from '../../types';
 
@@ -16,6 +17,7 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate, onOpen
   const { totalItemCount, openCartDrawer } = useCart();
   const { wishlistCount } = useWishlist();
   const { settings } = useBrand();
+  const { isAuthorized } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navLinks = [
@@ -115,16 +117,18 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate, onOpen
             )}
           </button>
 
-          {/* Admin Dashboard Quick Access Button */}
-          <button
-            type="button"
-            onClick={() => handleNavClick({ name: 'admin' })}
-            title="Administrator Settings"
-            className="hidden sm:flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium tracking-wider uppercase text-[#004D3A] border border-[#004D3A]/20 hover:border-[#004D3A] hover:bg-[#004D3A]/5 rounded transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#004D3A]"
-          >
-            <ShieldAlert className="w-3.5 h-3.5 text-[#C8A35B]" />
-            <span>Admin</span>
-          </button>
+          {/* Admin Dashboard Quick Access Button (visible only to signed-in creator/admin) */}
+          {isAuthorized && (
+            <button
+              type="button"
+              onClick={() => handleNavClick({ name: 'admin' })}
+              title="Administrator Settings"
+              className="hidden sm:flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium tracking-wider uppercase text-[#004D3A] border border-[#004D3A]/20 hover:border-[#004D3A] hover:bg-[#004D3A]/5 rounded transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#004D3A]"
+            >
+              <ShieldAlert className="w-3.5 h-3.5 text-[#C8A35B]" />
+              <span>Admin</span>
+            </button>
+          )}
 
           {/* Mobile Menu Toggle Button */}
           <button
@@ -151,13 +155,15 @@ export const Header: React.FC<HeaderProps> = ({ currentRoute, onNavigate, onOpen
                 {link.label}
               </button>
             ))}
-            <button
-              onClick={() => handleNavClick({ name: 'admin' })}
-              className="text-left py-2 text-[#004D3A] font-bold flex items-center gap-2"
-            >
-              <ShieldAlert className="w-4 h-4 text-[#C8A35B]" />
-              <span>Admin Settings</span>
-            </button>
+            {isAuthorized && (
+              <button
+                onClick={() => handleNavClick({ name: 'admin' })}
+                className="text-left py-2 text-[#004D3A] font-bold flex items-center gap-2"
+              >
+                <ShieldAlert className="w-4 h-4 text-[#C8A35B]" />
+                <span>Admin Settings</span>
+              </button>
+            )}
           </nav>
         </div>
       )}

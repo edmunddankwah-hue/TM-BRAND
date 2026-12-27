@@ -1,0 +1,231 @@
+{
+  "entities": {
+    "RoleAssignment": {
+      "title": "RoleAssignment",
+      "description": "Authorized administrator or creator access record keyed by lowercase verified email.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "pattern": "^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["creator", "admin"]
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "grantedByUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "grantedByUid", "createdAt", "updatedAt"]
+    },
+    "BrandSettings": {
+      "title": "BrandSettings",
+      "description": "Public storefront configuration writable only by verified creator or admin.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "maxLength": 80 },
+        "tagline": { "type": "string", "maxLength": 160 },
+        "supportingTagline": { "type": "string", "maxLength": 200 },
+        "whatsappNumber": { "type": "string", "maxLength": 20, "pattern": "^[0-9]{7,20}$" },
+        "whatsappDisplayNumber": { "type": "string", "maxLength": 30 },
+        "currency": { "type": "string", "enum": ["GHS"] },
+        "locale": { "type": "string", "enum": ["en-GH"] },
+        "instagramUrl": { "type": "string", "maxLength": 500 },
+        "facebookUrl": { "type": "string", "maxLength": 500 },
+        "tiktokUrl": { "type": "string", "maxLength": 500 },
+        "websiteDomain": { "type": "string", "maxLength": 255 },
+        "checkoutMethod": { "type": "string", "enum": ["whatsapp"] },
+        "announcementText": { "type": "string", "maxLength": 240 },
+        "announcementActive": { "type": "boolean" },
+        "customLogoUrl": { "type": "string", "maxLength": 500 },
+        "activeCatalogMode": { "type": "string", "enum": ["demo_sample", "live_inventory"] },
+        "updatedByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "brandName",
+        "tagline",
+        "supportingTagline",
+        "whatsappNumber",
+        "whatsappDisplayNumber",
+        "currency",
+        "locale",
+        "instagramUrl",
+        "facebookUrl",
+        "tiktokUrl",
+        "websiteDomain",
+        "checkoutMethod",
+        "announcementText",
+        "announcementActive",
+        "customLogoUrl",
+        "activeCatalogMode",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Catalog garment stored in Firestore. Public can read published items; only creator/admin can manage.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 140 },
+        "slug": { "type": "string", "maxLength": 160, "pattern": "^[a-z0-9\\-]+$" },
+        "sku": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": {
+          "type": "string",
+          "enum": [
+            "T-shirts",
+            "Shirts",
+            "Polo Shirts",
+            "Hoodies & Sweatshirts",
+            "Jackets",
+            "Trousers",
+            "Accessories",
+            "Footwear",
+            "Seasonal Wear"
+          ]
+        },
+        "collection": {
+          "type": "string",
+          "enum": [
+            "tm-signature",
+            "tm-essential",
+            "tm-premium",
+            "new-arrivals",
+            "limited-editions",
+            "seasonal-collections"
+          ]
+        },
+        "collectionName": { "type": "string", "maxLength": 80 },
+        "shortDescription": { "type": "string", "maxLength": 300 },
+        "fullDescription": { "type": "string", "maxLength": 3000 },
+        "priceGHS": { "type": "number" },
+        "originalPriceGHS": { "type": "number" },
+        "images": { "type": "array" },
+        "altText": { "type": "string", "maxLength": 240 },
+        "availableSizes": { "type": "array" },
+        "availableColors": { "type": "array" },
+        "variants": { "type": "array" },
+        "materialComposition": { "type": "string", "maxLength": 300 },
+        "careInstructions": { "type": "string", "maxLength": 500 },
+        "dimensionsOrFit": { "type": "string", "maxLength": 300 },
+        "isNewArrival": { "type": "boolean" },
+        "isFeatured": { "type": "boolean" },
+        "isBestSeller": { "type": "boolean" },
+        "isPublished": { "type": "boolean" },
+        "isDemoSample": { "type": "boolean" },
+        "updatedByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "name",
+        "slug",
+        "sku",
+        "category",
+        "collection",
+        "collectionName",
+        "shortDescription",
+        "fullDescription",
+        "priceGHS",
+        "images",
+        "altText",
+        "availableSizes",
+        "availableColors",
+        "variants",
+        "materialComposition",
+        "careInstructions",
+        "isNewArrival",
+        "isFeatured",
+        "isBestSeller",
+        "isPublished",
+        "isDemoSample",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Collection": {
+      "title": "Collection",
+      "description": "Curated garment collection metadata. Public can read published collections; only creator/admin can write.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": {
+          "type": "string",
+          "enum": [
+            "tm-signature",
+            "tm-essential",
+            "tm-premium",
+            "new-arrivals",
+            "limited-editions",
+            "seasonal-collections"
+          ]
+        },
+        "title": { "type": "string", "maxLength": 100 },
+        "tagline": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 600 },
+        "coverImage": { "type": "string", "maxLength": 500 },
+        "isPublished": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "order": { "type": "number" },
+        "updatedByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "slug",
+        "title",
+        "tagline",
+        "description",
+        "coverImage",
+        "isPublished",
+        "featured",
+        "order",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/roles/{roleId}": {
+      "schema": { "$ref": "#/entities/RoleAssignment" },
+      "description": "Email-keyed RBAC directory. Only the verified creator may create, update, or delete admin role documents."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/BrandSettings" },
+      "description": "Public storefront brand configuration (singleton doc id: brand). Writable only by verified creator or admin."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Storefront garment inventory. Published products are publicly readable; drafts and writes require creator or admin."
+    },
+    "/collections/{collectionId}": {
+      "schema": { "$ref": "#/entities/Collection" },
+      "description": "Editorial collection metadata. Published collections are publicly readable; writes require creator or admin."
+    }
+  }
+}

@@ -1,0 +1,326 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net — default deny everything unless explicitly granted below.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Primitives ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email is string;
+    }
+
+    function callerEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function isValidId(id) {
+      return id is string &&
+        id.size() >= 1 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidEmailId(id) {
+      return id is string &&
+        id.size() >= 5 &&
+        id.size() <= 254 &&
+        id.matches('^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$');
+    }
+
+    function isBootstrappedCreator() {
+      return isVerifiedUser() && callerEmail() == 'edmunddankwah@gmail.com';
+    }
+
+    function isCreator() {
+      return isBootstrappedCreator() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/roles/$(callerEmail())) &&
+        get(/databases/$(database)/documents/roles/$(callerEmail())).data.role == 'creator'
+      );
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        isCreator() || (
+          exists(/databases/$(database)/documents/roles/$(callerEmail())) &&
+          get(/databases/$(database)/documents/roles/$(callerEmail())).data.role == 'admin'
+        )
+      );
+    }
+
+    function isSafeUrl(val, maxLen) {
+      return val is string &&
+        val.size() <= maxLen &&
+        (val == '' || val.matches('^https://.*') || val.matches('^http://.*') || val.matches('^/[^/].*'));
+    }
+
+    // --- Validation Blueprints (no existing()/diff() inside these helpers) ---
+    function isValidRoleAssignment(data, roleId) {
+      return data.keys().hasAll(['email', 'role', 'grantedByUid', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['email', 'role', 'label', 'grantedByUid', 'createdAt', 'updatedAt']) &&
+        data.email is string && data.email == roleId && isValidEmailId(data.email) &&
+        data.role is string && data.role in ['creator', 'admin'] &&
+        (!('label' in data) || (data.label is string && data.label.size() <= 80)) &&
+        data.grantedByUid is string && data.grantedByUid.size() <= 128 && data.grantedByUid == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidBrandSettings(data) {
+      return data.keys().hasAll([
+          'brandName', 'tagline', 'supportingTagline',
+          'whatsappNumber', 'whatsappDisplayNumber',
+          'currency', 'locale',
+          'instagramUrl', 'facebookUrl', 'tiktokUrl', 'websiteDomain',
+          'checkoutMethod', 'announcementText', 'announcementActive',
+          'customLogoUrl', 'activeCatalogMode',
+          'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'brandName', 'tagline', 'supportingTagline',
+          'whatsappNumber', 'whatsappDisplayNumber',
+          'currency', 'locale',
+          'instagramUrl', 'facebookUrl', 'tiktokUrl', 'websiteDomain',
+          'checkoutMethod', 'announcementText', 'announcementActive',
+          'customLogoUrl', 'activeCatalogMode',
+          'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.brandName is string && data.brandName.size() >= 1 && data.brandName.size() <= 80 &&
+        data.tagline is string && data.tagline.size() <= 160 &&
+        data.supportingTagline is string && data.supportingTagline.size() <= 200 &&
+        data.whatsappNumber is string && data.whatsappNumber.size() >= 7 && data.whatsappNumber.size() <= 20 && data.whatsappNumber.matches('^[0-9]+$') &&
+        data.whatsappDisplayNumber is string && data.whatsappDisplayNumber.size() <= 30 &&
+        data.currency == 'GHS' &&
+        data.locale == 'en-GH' &&
+        isSafeUrl(data.instagramUrl, 500) &&
+        isSafeUrl(data.facebookUrl, 500) &&
+        isSafeUrl(data.tiktokUrl, 500) &&
+        isSafeUrl(data.websiteDomain, 255) &&
+        data.checkoutMethod == 'whatsapp' &&
+        data.announcementText is string && data.announcementText.size() <= 240 &&
+        data.announcementActive is bool &&
+        isSafeUrl(data.customLogoUrl, 500) &&
+        data.activeCatalogMode in ['demo_sample', 'live_inventory'] &&
+        data.updatedByUid is string && data.updatedByUid.size() <= 128 && data.updatedByUid == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProduct(data, productId) {
+      return data.keys().hasAll([
+          'id', 'name', 'slug', 'sku', 'category', 'collection', 'collectionName',
+          'shortDescription', 'fullDescription', 'priceGHS',
+          'images', 'altText', 'availableSizes', 'availableColors', 'variants',
+          'materialComposition', 'careInstructions',
+          'isNewArrival', 'isFeatured', 'isBestSeller', 'isPublished', 'isDemoSample',
+          'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'name', 'slug', 'sku', 'category', 'collection', 'collectionName',
+          'shortDescription', 'fullDescription', 'priceGHS', 'originalPriceGHS',
+          'images', 'altText', 'availableSizes', 'availableColors', 'variants',
+          'materialComposition', 'careInstructions', 'dimensionsOrFit',
+          'isNewArrival', 'isFeatured', 'isBestSeller', 'isPublished', 'isDemoSample',
+          'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == productId && isValidId(data.id) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 140 &&
+        data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 160 && data.slug.matches('^[a-z0-9\\-]+$') &&
+        data.sku is string && data.sku.size() >= 1 && data.sku.size() <= 64 && data.sku.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.category in [
+          'T-shirts', 'Shirts', 'Polo Shirts', 'Hoodies & Sweatshirts',
+          'Jackets', 'Trousers', 'Accessories', 'Footwear', 'Seasonal Wear'
+        ] &&
+        data.collection in [
+          'tm-signature', 'tm-essential', 'tm-premium',
+          'new-arrivals', 'limited-editions', 'seasonal-collections'
+        ] &&
+        data.collectionName is string && data.collectionName.size() <= 80 &&
+        data.shortDescription is string && data.shortDescription.size() <= 300 &&
+        data.fullDescription is string && data.fullDescription.size() <= 3000 &&
+        data.priceGHS is number && data.priceGHS >= 0 && data.priceGHS <= 1000000 &&
+        (!('originalPriceGHS' in data) || (data.originalPriceGHS is number && data.originalPriceGHS >= 0 && data.originalPriceGHS <= 1000000)) &&
+        data.images is list && data.images.size() >= 1 && data.images.size() <= 10 && isSafeUrl(data.images[0], 500) &&
+        data.altText is string && data.altText.size() <= 240 &&
+        data.availableSizes is list && data.availableSizes.size() <= 15 && (data.availableSizes.size() == 0 || (data.availableSizes[0] is string && data.availableSizes[0].size() <= 24)) &&
+        data.availableColors is list && data.availableColors.size() <= 15 && (data.availableColors.size() == 0 || data.availableColors[0] is map) &&
+        data.variants is list && data.variants.size() <= 50 && (data.variants.size() == 0 || data.variants[0] is map) &&
+        data.materialComposition is string && data.materialComposition.size() <= 300 &&
+        data.careInstructions is string && data.careInstructions.size() <= 500 &&
+        (!('dimensionsOrFit' in data) || (data.dimensionsOrFit is string && data.dimensionsOrFit.size() <= 300)) &&
+        data.isNewArrival is bool &&
+        data.isFeatured is bool &&
+        data.isBestSeller is bool &&
+        data.isPublished is bool &&
+        data.isDemoSample is bool &&
+        data.updatedByUid is string && data.updatedByUid.size() <= 128 && data.updatedByUid == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCollection(data, collectionId) {
+      return data.keys().hasAll([
+          'id', 'slug', 'title', 'tagline', 'description',
+          'coverImage', 'isPublished', 'featured', 'order',
+          'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'slug', 'title', 'tagline', 'description',
+          'coverImage', 'isPublished', 'featured', 'order',
+          'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == collectionId && isValidId(data.id) &&
+        data.slug in [
+          'tm-signature', 'tm-essential', 'tm-premium',
+          'new-arrivals', 'limited-editions', 'seasonal-collections'
+        ] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        data.tagline is string && data.tagline.size() <= 160 &&
+        data.description is string && data.description.size() <= 600 &&
+        isSafeUrl(data.coverImage, 500) &&
+        data.isPublished is bool &&
+        data.featured is bool &&
+        data.order is number && data.order >= 0 && data.order <= 1000 &&
+        data.updatedByUid is string && data.updatedByUid.size() <= 128 && data.updatedByUid == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // --- Collection: /roles/{roleId} (PII isolated; creator manages admin access) ---
+    match /roles/{roleId} {
+      // Verified users may check ONLY their own role document; creator/admins may read the list.
+      allow get: if isValidEmailId(roleId) && isVerifiedUser() && (roleId == callerEmail() || isAdmin());
+      allow list: if isAdmin();
+
+      // Strictly creator-only writes; only bootstrapped creator email may hold role 'creator'.
+      allow create: if isVerifiedUser() &&
+        isValidEmailId(roleId) &&
+        isValidRoleAssignment(incoming(), roleId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (incoming().role == 'admin' || roleId == 'edmunddankwah@gmail.com') &&
+        isCreator();
+
+      allow update: if isVerifiedUser() &&
+        isValidEmailId(roleId) &&
+        isValidRoleAssignment(incoming(), roleId) &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (incoming().role == 'admin' || roleId == 'edmunddankwah@gmail.com') &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['role', 'label', 'grantedByUid', 'updatedAt']) &&
+        isCreator();
+
+      allow delete: if isVerifiedUser() &&
+        isValidEmailId(roleId) &&
+        roleId != 'edmunddankwah@gmail.com' &&
+        isCreator();
+    }
+
+    // --- Collection: /settings/{settingId} (Singleton 'brand' public read, admin write) ---
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'brand';
+      allow list: if false;
+
+      allow create: if isVerifiedUser() &&
+        settingId == 'brand' &&
+        isValidBrandSettings(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isVerifiedUser() &&
+        settingId == 'brand' &&
+        isValidBrandSettings(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'brandName', 'tagline', 'supportingTagline',
+          'whatsappNumber', 'whatsappDisplayNumber',
+          'currency', 'locale',
+          'instagramUrl', 'facebookUrl', 'tiktokUrl', 'websiteDomain',
+          'checkoutMethod', 'announcementText', 'announcementActive',
+          'customLogoUrl', 'activeCatalogMode',
+          'updatedByUid', 'updatedAt'
+        ]) &&
+        isAdmin();
+
+      allow delete: if false;
+    }
+
+    // --- Collection: /products/{productId} ---
+    match /products/{productId} {
+      allow get: if isValidId(productId) && (existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(productId) &&
+        isValidProduct(incoming(), productId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isVerifiedUser() &&
+        isValidId(productId) &&
+        isValidProduct(incoming(), productId) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'slug', 'sku', 'category', 'collection', 'collectionName',
+          'shortDescription', 'fullDescription', 'priceGHS', 'originalPriceGHS',
+          'images', 'altText', 'availableSizes', 'availableColors', 'variants',
+          'materialComposition', 'careInstructions', 'dimensionsOrFit',
+          'isNewArrival', 'isFeatured', 'isBestSeller', 'isPublished', 'isDemoSample',
+          'updatedByUid', 'updatedAt'
+        ]) &&
+        isAdmin();
+
+      allow delete: if isVerifiedUser() && isValidId(productId) && isAdmin();
+    }
+
+    // --- Collection: /collections/{collectionId} ---
+    match /collections/{collectionId} {
+      allow get: if isValidId(collectionId) && (existing().isPublished == true || isAdmin());
+      allow list: if existing().isPublished == true || isAdmin();
+
+      allow create: if isVerifiedUser() &&
+        isValidId(collectionId) &&
+        isValidCollection(incoming(), collectionId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isVerifiedUser() &&
+        isValidId(collectionId) &&
+        isValidCollection(incoming(), collectionId) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'title', 'tagline', 'description',
+          'coverImage', 'isPublished', 'featured', 'order',
+          'updatedByUid', 'updatedAt'
+        ]) &&
+        isAdmin();
+
+      allow delete: if isVerifiedUser() && isValidId(collectionId) && isAdmin();
+    }
+  }
+}

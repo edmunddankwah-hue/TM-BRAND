@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, ShieldCheck, Sparkles, Compass, Award, ExternalLink } from 'lucide-react';
 import { useBrand } from '../context/BrandContext';
+import { useAuth } from '../context/AuthContext';
 import { ProductCard } from '../components/common/ProductCard';
 import { Product, ProductCategory, ViewRoute } from '../types';
 import { TMLogo } from '../components/common/TMLogo';
@@ -18,6 +19,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   onQuickView
 }) => {
   const { publishedProducts, publishedCollections, settings } = useBrand();
+  const { isAuthorized } = useAuth();
 
   // New arrivals
   const newArrivals = publishedProducts.filter((p) => p.isNewArrival).slice(0, 4);
@@ -40,13 +42,15 @@ export const HomePage: React.FC<HomePageProps> = ({
       {settings.activeCatalogMode === 'demo_sample' && (
         <div className="bg-[#EBE7DF] border-b border-[#C8A35B44] px-4 py-2 text-center text-xs text-[#0D0D0D]/80 flex items-center justify-center gap-2">
           <span className="font-semibold text-[#004D3A]">Atelier Sample Mode:</span>
-          <span>Displaying initial design sample catalog. Real client inventory and settings are manageable via Admin.</span>
-          <button
-            onClick={() => onNavigate({ name: 'admin' })}
-            className="text-[#004D3A] underline font-bold ml-1 hover:text-[#083628]"
-          >
-            Manage Data
-          </button>
+          <span>Displaying initial design sample catalog.</span>
+          {isAuthorized && (
+            <button
+              onClick={() => onNavigate({ name: 'admin' })}
+              className="text-[#004D3A] underline font-bold ml-1 hover:text-[#083628]"
+            >
+              Manage Data
+            </button>
+          )}
         </div>
       )}
 
